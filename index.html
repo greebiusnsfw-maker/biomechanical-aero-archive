@@ -329,7 +329,7 @@
 
   .entry {
     display: grid;
-    grid-template-columns: 64px 1fr auto;
+    grid-template-columns: 64px 1fr auto auto;
     gap: 16px;
     align-items: center;
     padding: 13px 14px;
@@ -368,6 +368,78 @@
     border-radius: 999px; padding: 4px 10px;
     white-space: nowrap;
   }
+  .feed-link {
+    font-size: 9.5px; letter-spacing: 2px; font-weight: 700;
+    color: #06331f; text-decoration: none;
+    border-radius: 999px; padding: 6px 13px;
+    background: linear-gradient(180deg, #d9ffb0 0%, var(--aero-green) 50%, #6cae35 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 10px rgba(110,175,50,0.5);
+    white-space: nowrap; align-self: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .feed-link:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 8px 16px rgba(110,175,50,0.65); }
+  .feed-link:active { transform: translateY(1px); }
+
+  /* ---- bay tabs ---- */
+  .bay-tabs { display: flex; gap: 10px; margin-top: 26px; }
+  .bay-tab {
+    cursor: pointer; font-family: inherit;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 3px;
+    color: #0e3c4e;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px 12px 0 0;
+    padding: 10px 22px 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(190,235,255,0.25));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .bay-tab:hover { transform: translateY(-2px); }
+  .bay-tab.active {
+    background: linear-gradient(180deg, #ffffff, rgba(190,235,255,0.6));
+    box-shadow: inset 0 1px 0 #fff, 0 -4px 14px rgba(127,220,255,0.5);
+  }
+
+  /* ---- heat gauge ---- */
+  .heat { display: inline-flex; gap: 4px; margin-top: 7px; }
+  .heat i {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.28);
+    box-shadow: inset 0 1px 2px rgba(0,20,30,0.4);
+  }
+  .heat i.on {
+    background: radial-gradient(circle at 35% 30%, #ffd9a8 0%, #ff8a5c 55%, #d94f2b 100%);
+    box-shadow: 0 0 7px rgba(255,138,92,0.85);
+  }
+
+  /* ---- relay rows ---- */
+  .sub-entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px; align-items: center;
+    padding: 12px 14px;
+    margin: 8px 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(168,224,99,0.10), rgba(168,224,99,0.03));
+    border: 1px solid rgba(168,224,99,0.3);
+    transition: background 0.15s, border-color 0.15s;
+    opacity: 0; transform: translateY(8px);
+    animation: materialize 0.5s forwards;
+  }
+  .sub-entry:hover { background: rgba(168,224,99,0.16); border-color: rgba(106,255,194,0.6); }
+  .sub-entry h4 { font-size: 14px; letter-spacing: 1px; color: #eaffdd; }
+  .sub-entry h4 a { color: var(--aqua); text-decoration: none; text-shadow: 0 0 10px rgba(127,220,255,0.6); }
+  .sub-entry h4 a:hover { text-decoration: underline; }
+  .sub-entry .desc { font-size: 11px; color: #9fd8b8; margin-top: 4px; line-height: 1.5; }
+  .sub-entry .submeta { font-size: 9.5px; letter-spacing: 2px; color: #6fae86; margin-top: 5px; }
+  .sub-entry .vessel {
+    font-size: 9px; letter-spacing: 2px; color: #ffb3c8;
+    border: 1px solid rgba(255,179,200,0.5); border-radius: 999px;
+    padding: 3px 9px; white-space: nowrap;
+  }
+  .relay-error {
+    font-size: 12px; letter-spacing: 1px; color: #ffb37f; line-height: 1.7;
+  }
+  .relay-error a { color: var(--aqua); }
   .entry .purity.tg {
     color: #d9a6ff;
     border-color: rgba(217,166,255,0.55);
@@ -438,7 +510,7 @@
   @media (max-width: 720px) {
     header, .console { padding-left: 30px; padding-right: 30px; }
     .chassis::before, .chassis::after { width: 20px; }
-    .entry { grid-template-columns: 48px 1fr; }
+    .entry { grid-template-columns: 48px 1fr auto; }
     .entry .thumb { width: 48px; height: 48px; }
     .entry .purity { display: none; }
   }
@@ -486,10 +558,21 @@
 
       <div class="node-belt" id="nodeBelt"></div>
 
+      <div class="bay-tabs">
+        <button class="bay-tab active" id="tabArchive">ARCHIVE BAY</button>
+        <button class="bay-tab" id="tabRelay">REDDIT RELAY</button>
+      </div>
+
       <div class="results-bay" id="resultsBay">
         <div class="scanline"></div>
         <h2>// ARCHIVE BAY — DORMANT</h2>
         <div class="symbiote"><span class="pulse-dot"></span> The symbiote rests. Select a nodule or whisper a query to begin retrieval.</div>
+      </div>
+
+      <div class="results-bay" id="relayBay" style="display:none">
+        <div class="scanline"></div>
+        <h2>// REDDIT RELAY — DORMANT</h2>
+        <div class="symbiote"><span class="pulse-dot"></span> Relay idle. Type a theme and the symbiote will trawl Reddit for resonating subreddits.</div>
       </div>
     </div>
   </div>
@@ -526,7 +609,9 @@
 
   const nodeBelt = document.getElementById("nodeBelt");
   const resultsBay = document.getElementById("resultsBay");
+  const relayBay = document.getElementById("relayBay");
   let selected = null;
+  let activeBay = "archive";
 
   NODES.forEach(n => {
     const el = document.createElement("div");
@@ -536,30 +621,36 @@
       document.querySelectorAll(".node").forEach(x => x.classList.remove("selected"));
       el.classList.add("selected");
       selected = n;
-      retrieve(n.tag);
+      if (activeBay === "relay") scanReddit(n.tag);
+      else retrieve(n.tag);
     });
     nodeBelt.appendChild(el);
   });
 
-  // ---------- fictional catalog ----------
-  const CATALOG = [
-    { t: "Neon Rain — Meridian Loop",     m: "AMBIENT · 24 min · waveform 0.7 Hz · drift-certified",  p: "SOFT" },
-    { t: "Chrome Garden, Chapter VII",    m: "TEXT · serialized prose · 4.2k spores indexed",         p: "SOFT" },
-    { t: "Glasshouse Session 03",         m: "CINEMA · aesthetic study · director: V. Ondine",        p: "ART" },
-    { t: "Chamber of Still Water",        m: "IMMERSIVE · VR · hologram-stable · seated drift",       p: "IMMERSIVE" },
-    { t: "Voice of the Tide — Series B",  m: "AUDIO · 6 voices · low-light mixing",                   p: "AUDIO" },
-    { t: "Pulse Cartography No. 12",      m: "HAPTIC · 18-pattern set · sync via wrist nodule",       p: "HAPTIC" },
-    { t: "Vermilion Static",              m: "AMBIENT/CINEMA hybrid · 11 min · grain-forward",        p: "ART" },
-    { t: "Letters from the Ribwing",      m: "TEXT · epistolary · ongoing thread",                    p: "SOFT" },
-    { t: "Chrysalis Protocol — Becoming Her, Vol. I", m: "METAMORPHOSIS · M→F arc · 41 min · skinwave texture pass · bloom-certified", p: "TG-ARC" },
-    { t: "Her Reflection Learns to Smile",  m: "METAMORPHOSIS · mirror-shift sequence · 18 min · first-smile timestamp 07:42", p: "TG-ARC" },
-    { t: "Second Puberty: The Bloom Journals", m: "METAMORPHOSIS · serialized prose · 12 chapters · voice-note interludes", p: "TEXT" },
-    { t: "Butterfly Waveform No. 9",       m: "METAMORPHOSIS/HAPTIC hybrid · chrysalis pulse-set · emergence phase-synced", p: "HAPTIC" },
-    { t: "Straight Lines, Bent Light",     m: "CODED · desire-in-disguise narratives · anthology of 7 vignettes", p: "CODED" },
-    { t: "The Best Man Knows",             m: "CODED · wedding-set subtext · 22 min · glances logged 14×", p: "CODED" },
-    { t: "Locker Room Optics",             m: "CODED · jock-culture camouflage · series B · steam-filtered grade", p: "CODED" },
-    { t: "Bros Before — An Etymology",     m: "CODED · mockumentary · linguistics of the beard",        p: "CODED" },
+  // ---------- catalog: embedded fallback, overridable via catalog.json ----------
+  let CATALOG = [
+    { t: "Neon Rain — Meridian Loop",     m: "AMBIENT · 24 min · skin-warm waveform 0.7 Hz · slow-aching drift", p: "SOFT", heat: 3 },
+    { t: "Chrome Garden, Chapter VII",    m: "TEXT · serialized prose · dew-heavy chapters · 4.2k spores indexed", p: "SOFT", heat: 2 },
+    { t: "Glasshouse Session 03",         m: "CINEMA · aesthetic study · steam-fogged glass · director: V. Ondine", p: "ART", heat: 3 },
+    { t: "Chamber of Still Water",        m: "IMMERSIVE · VR · body-warm hologram · breath-synced · seated drift", p: "IMMERSIVE", heat: 4 },
+    { t: "Voice of the Tide — Series B",  m: "AUDIO · 6 voices · low-light mixing · whispered proximity", p: "AUDIO", heat: 4 },
+    { t: "Pulse Cartography No. 12",      m: "HAPTIC · 18-pattern set · throb-synced via wrist nodule", p: "HAPTIC", heat: 4 },
+    { t: "Vermilion Static",              m: "AMBIENT/CINEMA hybrid · 11 min · heat-haze grain-forward", p: "ART", heat: 3 },
+    { t: "Letters from the Ribwing",      m: "TEXT · epistolary · longing across molting seasons · ongoing thread", p: "SOFT", heat: 2 },
+    { t: "Chrysalis Protocol — Becoming Her, Vol. I", m: "METAMORPHOSIS · M→F arc · 41 min · skinwave reshaping · bloom-certified · first-ache timestamp 07:42", p: "TG-ARC", heat: 5 },
+    { t: "Her Reflection Learns to Smile",  m: "METAMORPHOSIS · mirror-shift sequence · 18 min · her first flush captured 07:42", p: "TG-ARC", heat: 4 },
+    { t: "Second Puberty: The Bloom Journals", m: "METAMORPHOSIS · serialized prose · swelling chapters · voice-note interludes", p: "TEXT", heat: 3 },
+    { t: "Butterfly Waveform No. 9",       m: "METAMORPHOSIS/HAPTIC hybrid · emergence phase-synced · chrysalis pulse-set", p: "HAPTIC", heat: 4 },
+    { t: "Straight Lines, Bent Light",     m: "CODED · desire-in-disguise · 7 vignettes of almost-touching", p: "CODED", heat: 3 },
+    { t: "The Best Man Knows",             m: "CODED · wedding-set subtext · 22 min · 14 glances held a beat too long", p: "CODED", heat: 4 },
+    { t: "Locker Room Optics",             m: "CODED · jock-culture camouflage · series B · steam-filtered grade · towel-tension arcs", p: "CODED", heat: 4 },
+    { t: "Bros Before — An Etymology",     m: "CODED · mockumentary · the linguistics of the beard · blush-frequency analysis", p: "CODED", heat: 3 },
   ];
+
+  fetch("catalog.json")
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => { if (Array.isArray(data.entries)) CATALOG = data.entries; })
+    .catch(() => {});
 
   function filterFor(tag, q) {
     const needle = (q || "").trim().toLowerCase();
@@ -594,14 +685,24 @@
     }
     const chipClass = p => p === "TG-ARC" ? " tg" : p === "CODED" ? " coded" : "";
     const rowClass = p => p === "TG-ARC" ? " meta-glow" : p === "CODED" ? " coded-glow" : "";
+    const heat = r => r.heat
+      ? `<span class="heat" title="heat index ${r.heat}/5">${[1,2,3,4,5].map(i => `<i class="${i <= r.heat ? "on" : ""}"></i>`).join("")}</span>`
+      : "";
+    const feedLink = r => r.url
+      ? `<a class="feed-link" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">OPEN FEED ↗</a>`
+      : "";
+    const thumbStyle = r => r.img
+      ? ` style="background-image:url('${escapeAttr(r.img)}');background-size:cover;background-position:center;"`
+      : "";
     resultsBay.innerHTML = `
       <div class="scanline"></div>
       <h2>// ARCHIVE BAY — ${escapeHtml(label)}</h2>
       ${rows.map((r, i) => `
         <div class="entry${rowClass(r.p)}" style="animation-delay:${i * 0.09}s">
-          <div class="thumb"></div>
-          <div><h4>${escapeHtml(r.t)}</h4><div class="meta">${escapeHtml(r.m)}</div></div>
+          <div class="thumb"${thumbStyle(r)}></div>
+          <div><h4>${escapeHtml(r.t)}</h4><div class="meta">${escapeHtml(r.m)}</div>${heat(r)}</div>
           <div class="purity${chipClass(r.p)}">${escapeHtml(r.p)}</div>
+          ${feedLink(r)}
         </div>`).join("")}
       <div class="bay-footer">
         <span>${rows.length} SPORES MATERIALIZED</span>
@@ -612,10 +713,78 @@
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   }
+  function escapeAttr(s) {
+    return s.replace(/[&<>"'`]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;" }[c]));
+  }
 
-  document.getElementById("retrieveBtn").addEventListener("click", () => retrieve("ALL"));
+  // ---------- reddit relay ----------
+  function setBay(bay) {
+    activeBay = bay;
+    document.getElementById("tabArchive").classList.toggle("active", bay === "archive");
+    document.getElementById("tabRelay").classList.toggle("active", bay === "relay");
+    resultsBay.style.display = bay === "archive" ? "" : "none";
+    relayBay.style.display = bay === "relay" ? "" : "none";
+  }
+  document.getElementById("tabArchive").addEventListener("click", () => setBay("archive"));
+  document.getElementById("tabRelay").addEventListener("click", () => setBay("relay"));
+
+  async function scanReddit(qRaw) {
+    const q = (qRaw || "").trim();
+    const target = q || (selected ? selected.tag : "");
+    relayBay.classList.add("scanning");
+    relayBay.innerHTML = `
+      <div class="scanline"></div>
+      <h2>// REDDIT RELAY — SCANNING</h2>
+      <div class="symbiote"><span class="pulse-dot"></span> Symbiote trawling the webrings for “${escapeHtml(target || "everything")}”…</div>`;
+    try {
+      const api = "https://www.reddit.com/subreddits/search.json?limit=12&raw_json=1&q=" + encodeURIComponent(target);
+      const res = await fetch(api);
+      if (!res.ok) throw new Error("relay status " + res.status);
+      const data = await res.json();
+      const subs = (data.data && data.data.children ? data.data.children : []).map(c => c.data);
+      relayBay.classList.remove("scanning");
+      if (!subs.length) {
+        relayBay.innerHTML = `
+          <div class="scanline"></div>
+          <h2>// REDDIT RELAY — “${escapeHtml(target)}”</h2>
+          <div class="symbiote"><span class="pulse-dot"></span> No resonance found on that frequency. Try a softer word.</div>`;
+        return;
+      }
+      relayBay.innerHTML = `
+        <div class="scanline"></div>
+        <h2>// REDDIT RELAY — “${escapeHtml(target)}” — ${subs.length} SUBREDDITS RESONATING</h2>
+        ${subs.map((s, i) => `
+          <div class="sub-entry" style="animation-delay:${i * 0.06}s">
+            <div>
+              <h4><a href="https://www.reddit.com${escapeAttr(s.url || ("/r/" + (s.display_name || "")))}" target="_blank" rel="noopener noreferrer">r/${escapeHtml(s.display_name || "unknown")}</a></h4>
+              <div class="desc">${escapeHtml((s.public_description || s.title || "").slice(0, 220))}</div>
+              <div class="submeta">${Number(s.subscribers || 0).toLocaleString()} SUBSCRIBERS${s.over18 ? " · VESSEL 18+" : ""}</div>
+            </div>
+            ${s.over18 ? `<span class="vessel">18+</span>` : ""}
+          </div>`).join("")}
+        <div class="bay-footer">
+          <span>LIVE VIA REDDIT PUBLIC API · RESULTS NOT CURATED BY THIS TERMINAL</span>
+          <a class="feed-link" href="https://www.reddit.com/search/?q=${encodeURIComponent(target)}" target="_blank" rel="noopener noreferrer">OPEN ON REDDIT ↗</a>
+        </div>`;
+    } catch (err) {
+      relayBay.classList.remove("scanning");
+      const fallback = "https://www.reddit.com/search/?q=" + encodeURIComponent(target);
+      relayBay.innerHTML = `
+        <div class="scanline"></div>
+        <h2>// REDDIT RELAY — SIGNAL LOST</h2>
+        <div class="relay-error">The relay was refused (${escapeHtml(String(err.message || err))}). Reddit blocks some browsers/contexts from client-side API calls, or the rate-symbiote is tired.<br>
+        <a href="${escapeAttr(fallback)}" target="_blank" rel="noopener noreferrer">Open the same search on Reddit ↗</a></div>`;
+    }
+  }
+
+  document.getElementById("retrieveBtn").addEventListener("click", () => {
+    const q = document.getElementById("query").value;
+    if (activeBay === "relay") scanReddit(q); else retrieve("ALL", q);
+  });
   document.getElementById("query").addEventListener("keydown", e => {
-    if (e.key === "Enter") retrieve("ALL");
+    if (e.key !== "Enter") return;
+    const q = e.target.value;
+    if (activeBay === "relay") scanReddit(q); else retrieve("ALL", q);
   });
 
   // ---------- gate ----------

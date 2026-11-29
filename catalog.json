@@ -1,0 +1,133 @@
+{
+  "_readme": "Self-population file. For each entry you may set: url (any https link, opened in a new tab by the OPEN FEED button), img (https image URL shown as the entry thumbnail), and heat (0-5, drawn as the heat-index gauge). Leave url/img as empty strings to keep the entry dormant. Fill these in yourself with content you have the legal right to link/host; this repository ships none.",
+  "entries": [
+    {
+      "t": "Neon Rain — Meridian Loop",
+      "m": "AMBIENT · 24 min · skin-warm waveform 0.7 Hz · slow-aching drift",
+      "p": "SOFT",
+      "heat": 3,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Chrome Garden, Chapter VII",
+      "m": "TEXT · serialized prose · dew-heavy chapters · 4.2k spores indexed",
+      "p": "SOFT",
+      "heat": 2,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Glasshouse Session 03",
+      "m": "CINEMA · aesthetic study · steam-fogged glass · director: V. Ondine",
+      "p": "ART",
+      "heat": 3,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Chamber of Still Water",
+      "m": "IMMERSIVE · VR · body-warm hologram · breath-synced · seated drift",
+      "p": "IMMERSIVE",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Voice of the Tide — Series B",
+      "m": "AUDIO · 6 voices · low-light mixing · whispered proximity",
+      "p": "AUDIO",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Pulse Cartography No. 12",
+      "m": "HAPTIC · 18-pattern set · throb-synced via wrist nodule",
+      "p": "HAPTIC",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Vermilion Static",
+      "m": "AMBIENT/CINEMA hybrid · 11 min · heat-haze grain-forward",
+      "p": "ART",
+      "heat": 3,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Letters from the Ribwing",
+      "m": "TEXT · epistolary · longing across molting seasons · ongoing thread",
+      "p": "SOFT",
+      "heat": 2,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Chrysalis Protocol — Becoming Her, Vol. I",
+      "m": "METAMORPHOSIS · M→F arc · 41 min · skinwave reshaping · bloom-certified · first-ache timestamp 07:42",
+      "p": "TG-ARC",
+      "heat": 5,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Her Reflection Learns to Smile",
+      "m": "METAMORPHOSIS · mirror-shift sequence · 18 min · her first flush captured 07:42",
+      "p": "TG-ARC",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Second Puberty: The Bloom Journals",
+      "m": "METAMORPHOSIS · serialized prose · swelling chapters · voice-note interludes",
+      "p": "TEXT",
+      "heat": 3,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Butterfly Waveform No. 9",
+      "m": "METAMORPHOSIS/HAPTIC hybrid · emergence phase-synced · chrysalis pulse-set",
+      "p": "HAPTIC",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Straight Lines, Bent Light",
+      "m": "CODED · desire-in-disguise · 7 vignettes of almost-touching",
+      "p": "CODED",
+      "heat": 3,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "The Best Man Knows",
+      "m": "CODED · wedding-set subtext · 22 min · 14 glances held a beat too long",
+      "p": "CODED",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Locker Room Optics",
+      "m": "CODED · jock-culture camouflage · series B · steam-filtered grade · towel-tension arcs",
+      "p": "CODED",
+      "heat": 4,
+      "url": "",
+      "img": ""
+    },
+    {
+      "t": "Bros Before — An Etymology",
+      "m": "CODED · mockumentary · the linguistics of the beard · blush-frequency analysis",
+      "p": "CODED",
+      "heat": 3,
+      "url": "",
+      "img": ""
+    }
+  ]
+}
