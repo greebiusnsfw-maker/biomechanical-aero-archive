@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIOS-LIBRIS // Organic Archive Retrieval Terminal</title>
+<style>
+  :root {
+    --aqua: #7fdcff;
+    --aqua-deep: #2a9fd8;
+    --aero-green: #a8e063;
+    --aero-sky-1: #bfeaff;
+    --aero-sky-2: #4fb8e8;
+    --biomech-bone: #d8d3c8;
+    --biomech-dark: #1a2226;
+    --biomech-rib: #3a4a52;
+    --glass-bg: rgba(190, 235, 255, 0.35);
+    --glass-border: rgba(255, 255, 255, 0.65);
+    --pulse: #6affc2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Segoe UI", "Trebuchet MS", Verdana, sans-serif;
+    color: #0e2a33;
+    background:
+      radial-gradient(ellipse at 20% 110%, rgba(168, 224, 99, 0.45) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% -10%, rgba(255, 255, 255, 0.9) 0%, transparent 45%),
+      linear-gradient(175deg, var(--aero-sky-1) 0%, var(--aero-sky-2) 48%, #17617f 100%);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ============ AERO AMBIENCE ============ */
+  .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .bubble {
+    position: absolute;
+    bottom: -120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%,
+      rgba(255,255,255,0.95) 0%,
+      rgba(255,255,255,0.35) 18%,
+      rgba(160,220,255,0.12) 55%,
+      rgba(255,255,255,0.25) 100%);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: inset -6px -8px 14px rgba(30,120,170,0.25),
+                inset 4px 6px 10px rgba(255,255,255,0.8),
+                0 0 18px rgba(140,220,255,0.35);
+    animation: rise linear infinite;
+    opacity: 0.8;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.85; }
+    50%  { transform: translateY(-55vh) translateX(24px) scale(1.05); }
+    100% { transform: translateY(-115vh) translateX(-18px) scale(0.95); opacity: 0; }
+  }
+
+  .canopy {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 60px, rgba(255,255,255,0.05) 60px 62px);
+    mix-blend-mode: overlay;
+  }
+
+  /* ============ BIOMECHANICAL CHASSIS ============ */
+  .terminal {
+    position: relative;
+    z-index: 5;
+    max-width: 1180px;
+    margin: 34px auto 60px;
+    padding: 0 18px;
+  }
+
+  .chassis {
+    position: relative;
+    border-radius: 26px;
+    background:
+      linear-gradient(160deg, rgba(240,250,255,0.55), rgba(120,180,210,0.35)),
+      repeating-linear-gradient(90deg,
+        rgba(58,74,82,0.18) 0 14px,
+        rgba(30,42,48,0.10) 14px 26px);
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow:
+      0 24px 60px rgba(10, 60, 90, 0.45),
+      inset 0 1px 0 rgba(255,255,255,0.9),
+      inset 0 -18px 30px rgba(20, 80, 110, 0.25);
+    overflow: hidden;
+  }
+
+  /* ribbed biomech side-veins */
+  .chassis::before, .chassis::after {
+    content: "";
+    position: absolute; top: 0; bottom: 0; width: 46px;
+    background:
+      repeating-linear-gradient(0deg,
+        transparent 0 8px,
+        rgba(58,74,82,0.35) 8px 10px,
+        transparent 10px 22px,
+        rgba(216,211,200,0.25) 22px 24px);
+    pointer-events: none;
+  }
+  .chassis::before { left: 0; border-right: 1px solid rgba(255,255,255,0.3); }
+  .chassis::after  { right: 0; border-left: 1px solid rgba(255,255,255,0.3); }
+
+  /* ============ CREST / HEADER ============ */
+  header {
+    display: flex; align-items: center; gap: 20px;
+    padding: 22px 70px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(200,240,255,0.25));
+    border-bottom: 1px solid rgba(255,255,255,0.8);
+    position: relative;
+  }
+  header::after {
+    content: "";
+    position: absolute; left: 0; right: 0; top: 0; height: 45%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), transparent);
+    pointer-events: none;
+  }
+
+  .sigil {
+    width: 74px; height: 74px; flex: 0 0 auto;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, #eaffff 0%, var(--aqua) 38%, var(--aqua-deep) 70%, #0d4a66 100%);
+    box-shadow: 0 0 24px rgba(110,220,255,0.8), inset 0 -8px 14px rgba(10,60,90,0.5);
+    position: relative;
+    animation: breathe 5s ease-in-out infinite;
+  }
+  .sigil::before {
+    content: "";
+    position: absolute; inset: 14px;
+    border-radius: 50%;
+    border: 3px solid rgba(216,211,200,0.9);
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    transform: rotate(35deg);
+  }
+  .sigil::after {
+    content: "";
+    position: absolute; inset: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--pulse) 0%, rgba(106,255,194,0.15) 70%);
+    box-shadow: 0 0 14px var(--pulse);
+  }
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 18px rgba(110,220,255,0.6), inset 0 -8px 14px rgba(10,60,90,0.5); }
+    50%      { box-shadow: 0 0 34px rgba(110,220,255,0.95), inset 0 -8px 14px rgba(10,60,90,0.5); }
+  }
+
+  .title-block h1 {
+    font-size: 26px; letter-spacing: 4px; font-weight: 700;
+    background: linear-gradient(180deg, #ffffff 10%, #2b8fb8 90%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 10px rgba(255,255,255,0.5);
+  }
+  .title-block p {
+    font-size: 11.5px; letter-spacing: 2.5px; color: #24606f; margin-top: 4px;
+  }
+
+  .status-orbs { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .orb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, var(--aero-green) 55%, #4f8f2a);
+    box-shadow: 0 0 10px rgba(168,224,99,0.9);
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  .orb:nth-child(2) { animation-delay: 0.5s; background: radial-gradient(circle at 35% 30%, #fff, var(--aqua) 55%, #1a6f9c); box-shadow: 0 0 10px rgba(127,220,255,0.9); }
+  .orb:nth-child(3) { animation-delay: 1.1s; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+  .status-label { font-size: 10px; letter-spacing: 2px; color: #24606f; }
+
+  /* ============ CONSOLE ============ */
+  .console { padding: 26px 70px 30px; }
+
+  .query-shell {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(205,240,255,0.6));
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 10px 12px 10px 22px;
+    box-shadow:
+      inset 0 3px 8px rgba(20,90,130,0.25),
+      0 6px 18px rgba(20,90,130,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .query-shell::after {
+    content: "";
+    position: absolute; left: 4%; right: 4%; top: 4px; height: 42%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.05));
+    pointer-events: none;
+  }
+
+  .query-glyph {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--aqua-deep));
+    box-shadow: 0 0 10px rgba(42,159,216,0.8);
+    flex: 0 0 auto;
+  }
+
+  #query {
+    flex: 1; border: none; background: transparent; outline: none;
+    font-size: 17px; letter-spacing: 1px; color: #0e3c4e;
+    font-family: inherit;
+  }
+  #query::placeholder { color: rgba(20,90,120,0.5); font-style: italic; }
+
+  .retrieve-btn {
+    border: none; cursor: pointer;
+    border-radius: 999px;
+    padding: 12px 30px;
+    font-size: 13px; font-weight: 700; letter-spacing: 3px;
+    color: #06331f;
+    background: linear-gradient(180deg, #d9ffb0 0%, var(--aero-green) 45%, #6cae35 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 5px 14px rgba(110,175,50,0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .retrieve-btn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 9px 22px rgba(110,175,50,0.65); }
+  .retrieve-btn:active { transform: translateY(1px); }
+
+  /* ============ CATEGORY NODULES ============ */
+  .node-belt {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+
+  .node {
+    cursor: pointer;
+    position: relative;
+    border-radius: 20px;
+    padding: 20px 14px 16px;
+    text-align: center;
+    color: #0d3a4a;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(190,235,255,0.45) 100%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.95),
+      0 10px 22px rgba(20,90,130,0.28);
+    transition: transform 0.18s, box-shadow 0.18s;
+    overflow: hidden;
+  }
+  .node::before {
+    content: "";
+    position: absolute; left: 6%; right: 6%; top: 4px; height: 38%;
+    border-radius: 16px 16px 40px 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.05));
+    pointer-events: none;
+  }
+  .node:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 16px 30px rgba(20,90,130,0.4), 0 0 20px rgba(127,220,255,0.55);
+  }
+  .node.selected {
+    outline: 2px solid var(--pulse);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 0 26px rgba(106,255,194,0.8), 0 10px 22px rgba(20,90,130,0.3);
+  }
+
+  .node .core {
+    width: 52px; height: 52px; margin: 0 auto 12px;
+    border-radius: 46% 54% 52% 48% / 54% 46% 54% 46%;
+    background: radial-gradient(circle at 34% 30%, #ffffff 0%, var(--aqua) 40%, var(--aqua-deep) 100%);
+    box-shadow: inset 0 -6px 10px rgba(10,60,90,0.45), 0 0 14px rgba(127,220,255,0.8);
+    position: relative;
+  }
+  .node .core::after {
+    content: "";
+    position: absolute; inset: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(216,211,200,0.85);
+    border-top-color: transparent;
+  }
+  .node h3 { font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
+  .node span { display: block; font-size: 10px; color: #35707f; margin-top: 5px; letter-spacing: 1px; }
+
+  /* ============ SCAN / RESULTS ============ */
+  .results-bay {
+    margin-top: 28px;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background:
+      linear-gradient(180deg, rgba(12, 40, 52, 0.88), rgba(6, 24, 32, 0.94));
+    box-shadow: inset 0 0 40px rgba(30, 200, 255, 0.12), 0 12px 30px rgba(10,60,90,0.4);
+    padding: 22px 26px;
+    min-height: 220px;
+    color: #bfeaff;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-bay::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(127,220,255,0.05) 0 2px, transparent 2px 5px);
+    pointer-events: none;
+  }
+  .results-bay h2 {
+    font-size: 12px; letter-spacing: 4px; color: var(--aqua);
+    text-shadow: 0 0 12px rgba(127,220,255,0.8);
+    margin-bottom: 14px; font-weight: 600;
+  }
+
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 70px;
+    background: linear-gradient(180deg, transparent, rgba(106,255,194,0.16), transparent);
+    top: -80px;
+    pointer-events: none;
+  }
+  .scanning .scanline { animation: sweep 1.6s linear infinite; }
+  @keyframes sweep { 0% { top: -80px; } 100% { top: 110%; } }
+
+  .symbiote {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 0;
+    font-size: 12.5px; letter-spacing: 1.5px;
+  }
+  .symbiote .pulse-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--pulse); box-shadow: 0 0 10px var(--pulse);
+    animation: blink 1.2s ease-in-out infinite;
+    flex: 0 0 auto;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 13px 14px;
+    margin: 8px 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(127,220,255,0.10), rgba(127,220,255,0.03));
+    border: 1px solid rgba(127,220,255,0.25);
+    transition: background 0.15s, border-color 0.15s;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: materialize 0.5s forwards;
+  }
+  @keyframes materialize { to { opacity: 1; transform: translateY(0); } }
+  .entry:hover { background: rgba(127,220,255,0.18); border-color: rgba(106,255,194,0.6); }
+
+  .entry .thumb {
+    width: 64px; height: 64px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255,255,255,0.9) 0%, rgba(127,220,255,0.35) 40%, rgba(10,60,90,0.7) 100%);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: inset 0 -6px 10px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .entry .thumb::after {
+    content: "";
+    position: absolute; inset: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(216,211,200,0.6);
+    border-left-color: transparent;
+  }
+  .entry h4 { font-size: 14px; letter-spacing: 1px; color: #e6f8ff; }
+  .entry .meta { font-size: 10.5px; color: #7fc4dd; margin-top: 4px; letter-spacing: 1.5px; }
+  .entry .purity {
+    font-size: 9.5px; letter-spacing: 2px; color: var(--pulse);
+    border: 1px solid rgba(106,255,194,0.5);
+    border-radius: 999px; padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .bay-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 16px; font-size: 10px; letter-spacing: 2px; color: #5fa8c2;
+  }
+
+  /* ============ AGE GATE ============ */
+  .gate {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(6, 24, 32, 0.82);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .gate.hidden { display: none; }
+  .gate-card {
+    max-width: 460px; width: 100%;
+    border-radius: 24px;
+    padding: 36px 34px;
+    text-align: center;
+    color: #0e3c4e;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.95), rgba(190,235,255,0.75)),
+      repeating-linear-gradient(90deg, rgba(58,74,82,0.08) 0 12px, transparent 12px 24px);
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 #fff;
+  }
+  .gate-card .sigil { margin: 0 auto 18px; }
+  .gate-card h2 { letter-spacing: 4px; font-size: 18px; margin-bottom: 10px; color: #1a5f7e; }
+  .gate-card p { font-size: 12.5px; line-height: 1.7; color: #2c6478; letter-spacing: 0.5px; }
+  .gate-actions { margin-top: 24px; display: flex; gap: 14px; justify-content: center; }
+  .btn {
+    border: none; cursor: pointer; border-radius: 999px;
+    padding: 13px 30px; font-size: 12px; font-weight: 700; letter-spacing: 3px;
+    font-family: inherit;
+    transition: transform 0.15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-enter {
+    color: #06331f;
+    background: linear-gradient(180deg, #d9ffb0, var(--aero-green) 45%, #6cae35);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 16px rgba(110,175,50,0.5);
+  }
+  .btn-leave {
+    color: #0a3746;
+    background: linear-gradient(180deg, #ffffff, #cfe9f5);
+    box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(20,90,130,0.3);
+  }
+
+  footer {
+    text-align: center; font-size: 10px; letter-spacing: 3px;
+    color: rgba(255,255,255,0.75); padding: 18px 0 8px;
+    text-shadow: 0 1px 4px rgba(10,60,90,0.6);
+  }
+
+  @media (max-width: 720px) {
+    header, .console { padding-left: 30px; padding-right: 30px; }
+    .chassis::before, .chassis::after { width: 20px; }
+    .entry { grid-template-columns: 48px 1fr; }
+    .entry .thumb { width: 48px; height: 48px; }
+    .entry .purity { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="canopy"></div>
+<div class="bubbles" id="bubbles"></div>
+
+<!-- ============ AGE GATE ============ -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="sigil"></div>
+    <h2>ORGANIC ARCHIVE // ACCESS PROTOCOL</h2>
+    <p>This terminal indexes a fictional archive of adult-oriented sensory media — concept design only. It contains no explicit material. Confirm that you are of legal age in your jurisdiction and wish to proceed.</p>
+    <div class="gate-actions">
+      <button class="btn btn-enter" id="enterBtn">SYMBIOTE LINK — I AM 18+</button>
+      <button class="btn btn-leave" id="leaveBtn">SEVER LINK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TERMINAL ============ -->
+<div class="terminal">
+  <div class="chassis">
+    <header>
+      <div class="sigil"></div>
+      <div class="title-block">
+        <h1>BIOS·LIBRIS</h1>
+        <p>BIOMECHANICAL ARCHIVE RETRIEVAL TERMINAL — v9.3.aero</p>
+      </div>
+      <div class="status-orbs">
+        <span class="orb"></span><span class="orb"></span><span class="orb"></span>
+        <span class="status-label">NODULE SYNC: OK</span>
+      </div>
+    </header>
+
+    <div class="console">
+      <div class="query-shell">
+        <div class="query-glyph"></div>
+        <input id="query" type="text" placeholder="Whisper a query to the symbiote… e.g. “neon rain, slow pulse, haptic-drift”" autocomplete="off">
+        <button class="retrieve-btn" id="retrieveBtn">RETRIEVE</button>
+      </div>
+
+      <div class="node-belt" id="nodeBelt"></div>
+
+      <div class="results-bay" id="resultsBay">
+        <div class="scanline"></div>
+        <h2>// ARCHIVE BAY — DORMANT</h2>
+        <div class="symbiote"><span class="pulse-dot"></span> The symbiote rests. Select a nodule or whisper a query to begin retrieval.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>BIOS·LIBRIS CONCEPT INTERFACE — FICTIONAL DATA ONLY — NO EXPLICIT CONTENT IS STORED OR SERVED</footer>
+</div>
+
+<script>
+  // ---------- ambience ----------
+  const bubbleHost = document.getElementById("bubbles");
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement("div");
+    b.className = "bubble";
+    const size = 12 + Math.random() * 66;
+    b.style.width = size + "px";
+    b.style.height = size + "px";
+    b.style.left = Math.random() * 100 + "%";
+    b.style.animationDuration = (9 + Math.random() * 16) + "s";
+    b.style.animationDelay = (-Math.random() * 20) + "s";
+    bubbleHost.appendChild(b);
+  }
+
+  // ---------- fictional taxonomy (non-explicit) ----------
+  const NODES = [
+    { id: "ambient",   name: "Ambient Drift",    sub: "slow sensory loops",        tag: "AMBIENT" },
+    { id: "cinema",    name: "Cinematic Reels",  sub: "narrative aesthetics",      tag: "CINEMA" },
+    { id: "vr",        name: "VR Immersion",     sub: "holographic chambers",      tag: "IMMERSIVE" },
+    { id: "audio",     name: "Audio Webs",       sub: "voice & sound only",        tag: "AUDIO" },
+    { id: "written",   name: "Written Spores",   sub: "prose & serialized text",   tag: "TEXT" },
+    { id: "haptic",    name: "Haptic Patterns",  sub: "waveform-driven",           tag: "HAPTIC" },
+  ];
+
+  const nodeBelt = document.getElementById("nodeBelt");
+  const resultsBay = document.getElementById("resultsBay");
+  let selected = null;
+
+  NODES.forEach(n => {
+    const el = document.createElement("div");
+    el.className = "node";
+    el.innerHTML = `<div class="core"></div><h3>${n.name}</h3><span>${n.sub}</span>`;
+    el.addEventListener("click", () => {
+      document.querySelectorAll(".node").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      selected = n;
+      retrieve(n.tag);
+    });
+    nodeBelt.appendChild(el);
+  });
+
+  // ---------- fictional catalog ----------
+  const CATALOG = [
+    { t: "Neon Rain — Meridian Loop",     m: "AMBIENT · 24 min · waveform 0.7 Hz · drift-certified",  p: "SOFT" },
+    { t: "Chrome Garden, Chapter VII",    m: "TEXT · serialized prose · 4.2k spores indexed",         p: "SOFT" },
+    { t: "Glasshouse Session 03",         m: "CINEMA · aesthetic study · director: V. Ondine",        p: "ART" },
+    { t: "Chamber of Still Water",        m: "IMMERSIVE · VR · hologram-stable · seated drift",       p: "IMMERSIVE" },
+    { t: "Voice of the Tide — Series B",  m: "AUDIO · 6 voices · low-light mixing",                   p: "AUDIO" },
+    { t: "Pulse Cartography No. 12",      m: "HAPTIC · 18-pattern set · sync via wrist nodule",       p: "HAPTIC" },
+    { t: "Vermilion Static",              m: "AMBIENT/CINEMA hybrid · 11 min · grain-forward",        p: "ART" },
+    { t: "Letters from the Ribwing",      m: "TEXT · epistolary · ongoing thread",                    p: "SOFT" },
+  ];
+
+  function filterFor(tag, q) {
+    const needle = (q || "").trim().toLowerCase();
+    let rows = CATALOG;
+    if (tag && tag !== "ALL") rows = rows.filter(r => r.m.includes(tag));
+    if (needle) rows = rows.filter(r => (r.t + " " + r.m).toLowerCase().includes(needle));
+    return rows;
+  }
+
+  function retrieve(tag, qOverride) {
+    const q = qOverride !== undefined ? qOverride : document.getElementById("query").value;
+    resultsBay.classList.add("scanning");
+    resultsBay.innerHTML = `
+      <div class="scanline"></div>
+      <h2>// ARCHIVE BAY — SCANNING</h2>
+      <div class="symbiote"><span class="pulse-dot"></span> Symbiote weaving through nodules… query: “${escapeHtml(q || tag || "all")}”</div>`;
+    setTimeout(() => {
+      resultsBay.classList.remove("scanning");
+      render(tag, q);
+    }, 1400);
+  }
+
+  function render(tag, q) {
+    const rows = filterFor(tag, q);
+    const label = tag || "ALL NODULES";
+    if (!rows.length) {
+      resultsBay.innerHTML = `
+        <div class="scanline"></div>
+        <h2>// ARCHIVE BAY — ${escapeHtml(label)}</h2>
+        <div class="symbiote"><span class="pulse-dot"></span> The symbiote found no spores matching that resonance. Try a softer query.</div>`;
+      return;
+    }
+    resultsBay.innerHTML = `
+      <div class="scanline"></div>
+      <h2>// ARCHIVE BAY — ${escapeHtml(label)}</h2>
+      ${rows.map((r, i) => `
+        <div class="entry" style="animation-delay:${i * 0.09}s">
+          <div class="thumb"></div>
+          <div><h4>${escapeHtml(r.t)}</h4><div class="meta">${escapeHtml(r.m)}</div></div>
+          <div class="purity">${escapeHtml(r.p)}</div>
+        </div>`).join("")}
+      <div class="bay-footer">
+        <span>${rows.length} SPORES MATERIALIZED</span>
+        <span>LINK INTEGRITY 99.4% · Symbiote v9.3</span>
+      </div>`;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  document.getElementById("retrieveBtn").addEventListener("click", () => retrieve("ALL"));
+  document.getElementById("query").addEventListener("keydown", e => {
+    if (e.key === "Enter") retrieve("ALL");
+  });
+
+  // ---------- gate ----------
+  const gate = document.getElementById("gate");
+  document.getElementById("enterBtn").addEventListener("click", () => gate.classList.add("hidden"));
+  document.getElementById("leaveBtn").addEventListener("click", () => {
+    document.querySelector(".terminal").style.filter = "blur(14px) grayscale(1)";
+    gate.querySelector("p").textContent = "Link severed. The archive returns to dormancy.";
+    gate.querySelector(".gate-actions").remove();
+  });
+</script>
+</body>
+</html>
