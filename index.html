@@ -368,6 +368,18 @@
     border-radius: 999px; padding: 4px 10px;
     white-space: nowrap;
   }
+  .entry .purity.tg {
+    color: #d9a6ff;
+    border-color: rgba(217,166,255,0.55);
+    text-shadow: 0 0 8px rgba(217,166,255,0.7);
+  }
+  .entry .purity.coded {
+    color: #ffb3c8;
+    border-color: rgba(255,179,200,0.55);
+    text-shadow: 0 0 8px rgba(255,179,200,0.7);
+  }
+  .entry.meta-glow { border-color: rgba(217,166,255,0.35); }
+  .entry.coded-glow { border-color: rgba(255,179,200,0.35); }
 
   .bay-footer {
     display: flex; justify-content: space-between; align-items: center;
@@ -457,7 +469,7 @@
       <div class="sigil"></div>
       <div class="title-block">
         <h1>BIOS·LIBRIS</h1>
-        <p>BIOMECHANICAL ARCHIVE RETRIEVAL TERMINAL — v9.3.aero</p>
+        <p>METAMORPHOSIS &amp; VEILED-DESIRE WING — v9.4.aero</p>
       </div>
       <div class="status-orbs">
         <span class="orb"></span><span class="orb"></span><span class="orb"></span>
@@ -468,7 +480,7 @@
     <div class="console">
       <div class="query-shell">
         <div class="query-glyph"></div>
-        <input id="query" type="text" placeholder="Whisper a query to the symbiote… e.g. “neon rain, slow pulse, haptic-drift”" autocomplete="off">
+        <input id="query" type="text" placeholder="Whisper a query to the symbiote… e.g. “chrysalis, mirror-shift, coded glances”" autocomplete="off">
         <button class="retrieve-btn" id="retrieveBtn">RETRIEVE</button>
       </div>
 
@@ -482,7 +494,7 @@
     </div>
   </div>
 
-  <footer>BIOS·LIBRIS CONCEPT INTERFACE — FICTIONAL DATA ONLY — NO EXPLICIT CONTENT IS STORED OR SERVED</footer>
+  <footer>BIOS·LIBRIS CONCEPT INTERFACE — FICTIONAL ADULT THEMES (18+) — TRANSFORMATION &amp; VEILED-DESIRE TAXONOMY — NO EXPLICIT CONTENT IS STORED OR SERVED</footer>
 </div>
 
 <script>
@@ -508,6 +520,8 @@
     { id: "audio",     name: "Audio Webs",       sub: "voice & sound only",        tag: "AUDIO" },
     { id: "written",   name: "Written Spores",   sub: "prose & serialized text",   tag: "TEXT" },
     { id: "haptic",    name: "Haptic Patterns",  sub: "waveform-driven",           tag: "HAPTIC" },
+    { id: "meta",      name: "Metamorphosis",    sub: "M→F transformation arcs",   tag: "METAMORPHOSIS" },
+    { id: "coded",     name: "Veiled Codes",     sub: "same-desire, straight-masked", tag: "CODED" },
   ];
 
   const nodeBelt = document.getElementById("nodeBelt");
@@ -537,6 +551,14 @@
     { t: "Pulse Cartography No. 12",      m: "HAPTIC · 18-pattern set · sync via wrist nodule",       p: "HAPTIC" },
     { t: "Vermilion Static",              m: "AMBIENT/CINEMA hybrid · 11 min · grain-forward",        p: "ART" },
     { t: "Letters from the Ribwing",      m: "TEXT · epistolary · ongoing thread",                    p: "SOFT" },
+    { t: "Chrysalis Protocol — Becoming Her, Vol. I", m: "METAMORPHOSIS · M→F arc · 41 min · skinwave texture pass · bloom-certified", p: "TG-ARC" },
+    { t: "Her Reflection Learns to Smile",  m: "METAMORPHOSIS · mirror-shift sequence · 18 min · first-smile timestamp 07:42", p: "TG-ARC" },
+    { t: "Second Puberty: The Bloom Journals", m: "METAMORPHOSIS · serialized prose · 12 chapters · voice-note interludes", p: "TEXT" },
+    { t: "Butterfly Waveform No. 9",       m: "METAMORPHOSIS/HAPTIC hybrid · chrysalis pulse-set · emergence phase-synced", p: "HAPTIC" },
+    { t: "Straight Lines, Bent Light",     m: "CODED · desire-in-disguise narratives · anthology of 7 vignettes", p: "CODED" },
+    { t: "The Best Man Knows",             m: "CODED · wedding-set subtext · 22 min · glances logged 14×", p: "CODED" },
+    { t: "Locker Room Optics",             m: "CODED · jock-culture camouflage · series B · steam-filtered grade", p: "CODED" },
+    { t: "Bros Before — An Etymology",     m: "CODED · mockumentary · linguistics of the beard",        p: "CODED" },
   ];
 
   function filterFor(tag, q) {
@@ -570,18 +592,20 @@
         <div class="symbiote"><span class="pulse-dot"></span> The symbiote found no spores matching that resonance. Try a softer query.</div>`;
       return;
     }
+    const chipClass = p => p === "TG-ARC" ? " tg" : p === "CODED" ? " coded" : "";
+    const rowClass = p => p === "TG-ARC" ? " meta-glow" : p === "CODED" ? " coded-glow" : "";
     resultsBay.innerHTML = `
       <div class="scanline"></div>
       <h2>// ARCHIVE BAY — ${escapeHtml(label)}</h2>
       ${rows.map((r, i) => `
-        <div class="entry" style="animation-delay:${i * 0.09}s">
+        <div class="entry${rowClass(r.p)}" style="animation-delay:${i * 0.09}s">
           <div class="thumb"></div>
           <div><h4>${escapeHtml(r.t)}</h4><div class="meta">${escapeHtml(r.m)}</div></div>
-          <div class="purity">${escapeHtml(r.p)}</div>
+          <div class="purity${chipClass(r.p)}">${escapeHtml(r.p)}</div>
         </div>`).join("")}
       <div class="bay-footer">
         <span>${rows.length} SPORES MATERIALIZED</span>
-        <span>LINK INTEGRITY 99.4% · Symbiote v9.3</span>
+        <span>LINK INTEGRITY 99.4% · Symbiote v9.4</span>
       </div>`;
   }
 
